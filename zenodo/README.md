@@ -57,4 +57,4 @@ uv run --python 3.13 gwtc5_bins.py --dupletsa injections --nsbh nsbh_iorio2023_F
     --nsbh-rate nsbh_iorio2023_F_alpha1_rate.csv --factor 0.40
 ```
 
-`pyproject.toml` and `uv.lock` pin the environment.
+`pyproject.toml` and `uv.lock` pin the environment. The scripts are those of commit `@COMMIT@` of the repository that produced this record.
