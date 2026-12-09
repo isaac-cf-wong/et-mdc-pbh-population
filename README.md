@@ -8,7 +8,7 @@ The primordial black hole (PBH) binaries of Dupletsa et al. (2026), [Zenodo reco
 
 Drawn by `scripts/figure.py` from `PBHs.h5` and the published catalogue `PBHs_rate_x0.43.h5`; the values it prints are in `results-figure.txt`.
 
-- **(a), (b)** The source-frame primary and secondary masses of the catalogue (solid) against the input's, times 0.43 (dashed). Thinning keeps every distribution, so the two coincide; they part only in bins holding a handful of mergers.
+- **(a), (b)** The source-frame primary and secondary masses of the catalogue (solid) against the input's, times 0.43 (dashed). Thinning keeps every distribution in expectation: the dashed curve is the count each bin is expected to keep, and the catalogue's count in each bin scatters binomially about it. The two agree within that scatter (the script prints each bin's deviation in standard deviations); the scatter is visible on the plot only where a bin holds a handful of mergers.
 - **(c)** The catalogue in the $(m_1, m_2)$ plane, with GWTC-5.0's BNS, NSBH and BBH mass bins. About 27% of the PBHs fall in the NSBH bin, 32% in the BNS bin and 3% in the BBH bin; the rest, 37%, have a component below $1\,M_\odot$ and lie in none.
 - **(d)** The merger-rate density in the NSBH bin against redshift: the catalogue's PBHs in redshift shells (points), the population model's $t_H^{-34/37}$ curve times 0.43, the NSBHs' rate, and their sum. GWTC-5.0's interval holds at $z = 0$ only, where the sum, 30.9, lies inside it; the catalogue's lowest PBH in the bin lies at $z = 0.125$ (0.107 in the input), so the curve below it is the model's.
 
@@ -37,7 +37,7 @@ The NSBH bin ($m_1 \in [2.5, 200]$, $m_2 \in [1, 2.5]\,M_\odot$, source frame) i
 - PBHs in the bin: $24.1 \pm 0.2$, from the population model's redshift dependence ($t_H^{-34/37}$, Dupletsa et al. Sec. 3.1), whose amplitude the catalogue reproduces over all masses (89.2 against the paper's 89). The PBHs' share in the bin varies between 0.257 and 0.277 with redshift, lowest below $z = 0.5$, so the fit, dominated by higher redshifts, may slightly overestimate the rate at $z = 0$ and the margin to the bound is, if anything, larger;
 - GWTC-5.0's 90% joint interval: 6.7–32.8.
 
-The sum reaches 32.8 at $f = 0.51$; at $f = 0.43$ it is 30.9. The lowest PBH in the bin lies at $z = 0.107$, so the value at $z = 0$ is an extrapolation; estimators that assume another redshift dependence (a free power law, a constant rate) give 30–36 and put the sum at 0.43 above the bound. `results-gwtc5-bins.txt` lists them, and `zenodo/README.md` explains the choice.
+The sum reaches 32.8 at $f = 0.51$; at $f = 0.43$ it is 30.9. The lowest PBH in the bin lies at $z = 0.107$ in the input catalogue (0.125 in the published one), so the value at $z = 0$ is an extrapolation; estimators that assume another redshift dependence (a free power law, a constant rate) give 30–36 and put the sum at 0.43 above the bound. `results-gwtc5-bins.txt` lists them, and `zenodo/README.md` explains the choice.
 
 ## License
 
