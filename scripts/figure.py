@@ -3,9 +3,12 @@
 Four panels, each a check a reader can make by eye:
 
 (a), (b) The source-frame primary and secondary masses of the scaled catalogue, against the input's histogram
-    times the factor. Thinning keeps every distribution, so the two coincide bin by bin.
+    times the factor: the counts the thinning is expected to keep. Each bin of the catalogue scatters binomially
+    about that expectation, so the two agree within that scatter (the script prints each bin's pull) and visibly
+    part only in bins holding a handful of mergers.
 (c) The scaled catalogue in the (m1, m2) plane, with the boundaries of GWTC-5.0's BNS, NSBH and BBH mass bins
-    (arXiv:2605.27226, Table 2), so one sees which PBHs each bin holds and that most lie in none.
+    (arXiv:2605.27226, Table 2, as ``gwtc5_bins.BOUNDS`` holds them), so one sees which PBHs each bin holds; the
+    script prints each bin's share and the share in none.
 (d) The merger-rate density in the NSBH bin against redshift: the scaled catalogue's PBHs in redshift shells; the
     population model's t_H^(-34/37) curve, fitted below z = 1.5 as ``gwtc5_bins.py`` fits it, times the factor; the
     NSBHs' rate curve (Iorio et al. 2023); their sum; and GWTC-5.0's 90% interval, which holds at z = 0.
@@ -34,8 +37,9 @@ from matplotlib.colors import LogNorm  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gwtc5_bins as g  # noqa: E402
 
-#: The scaled catalogue this figure is drawn for: Zenodo record 25008073.
+#: The scaled catalogue this figure is drawn for, and its provenance record: Zenodo record 25008073.
 SCALED_SHA256 = "846be86cab9e9289f8fb5ec0ce0050f1c0de81bda8e2d9be8ae66ae17e184431"
+PROVENANCE_SHA256 = "ec464472264df3098ca7f9508aeac4569676d6f089c184496350ebe71e0c15b0"
 
 #: Colours (categorical slots validated for colour-vision deficiency and a white surface); every series also carries
 #: a line style and a legend entry, so none is told apart by colour alone.
@@ -76,7 +80,10 @@ def main() -> None:
     if sha256(args.scaled) != SCALED_SHA256:
         raise SystemExit(f"{args.scaled} is not the published catalogue (sha256 {SCALED_SHA256})")
     scaled = g.read_flat(args.scaled)
-    factor = float(json.loads(args.scaled.with_suffix(".json").read_text())["factor"])
+    provenance = args.scaled.with_suffix(".json")
+    if sha256(provenance) != PROVENANCE_SHA256:
+        raise SystemExit(f"{provenance} is not the published provenance record (sha256 {PROVENANCE_SHA256})")
+    factor = float(json.loads(provenance.read_text())["factor"])
     curve = np.loadtxt(g.verified(args.nsbh_rate), delimiter=",", skiprows=1)
 
     fig, axes = plt.subplots(2, 2, figsize=(10, 8.2))
@@ -113,7 +120,7 @@ def main() -> None:
     cbar = fig.colorbar(hist[3], ax=ax_plane, pad=0.02)
     cbar.set_label("Mergers a year, per cell", fontsize=8, color=MUTED)
     cbar.ax.tick_params(labelsize=7, colors=MUTED)
-    boxes = {"BNS": (1, 2.5, 1, 2.5), "NSBH": (2.5, 200, 1, 2.5), "BBH": (2.5, 200, 2.5, 200)}
+    boxes = {name: (*ranges[0], *ranges[1]) for name, (ranges, _, _) in g.BOUNDS.items()}
     for name, (x0, x1, y0, y1) in boxes.items():
         ax_plane.plot([x0, x1, x1, x0, x0], [y0, y0, y1, y1, y0], color=INK, lw=1.2)
         ax_plane.text(
@@ -186,7 +193,7 @@ def main() -> None:
     ax_rate.plot(zz, nsbh_curve, color=NSBH, lw=2, ls=(0, (5, 2)), label="NSBHs (Iorio et al. 2023)")
     ax_rate.plot(zz, pbh_curve + nsbh_curve, color=INK, lw=2.2, label="Sum")
     ax_rate.set_xlim(0, 1.0)
-    ax_rate.set_ylim(0, 60)
+    ax_rate.set_ylim(0, 85)  # room above the sum curve for the legend
     ax_rate.set_xlabel("Redshift $z$", fontsize=9, color=MUTED)
     ax_rate.set_ylabel(r"Rate density in the NSBH bin [$\mathrm{Gpc^{-3}\,yr^{-1}}$]", fontsize=9, color=MUTED)
     ax_rate.set_title("(d) GWTC-5.0's NSBH bin", fontsize=10, loc="left")

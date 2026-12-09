@@ -10,7 +10,7 @@ Drawn by `scripts/figure.py` from `PBHs.h5` and the published catalogue `PBHs_ra
 
 - **(a), (b)** The source-frame primary and secondary masses of the catalogue (solid) against the input's, times 0.43 (dashed). Thinning keeps every distribution, so the two coincide; they part only in bins holding a handful of mergers.
 - **(c)** The catalogue in the $(m_1, m_2)$ plane, with GWTC-5.0's BNS, NSBH and BBH mass bins. About 27% of the PBHs fall in the NSBH bin, 32% in the BNS bin and 3% in the BBH bin; the rest, 37%, have a component below $1\,M_\odot$ and lie in none.
-- **(d)** The merger-rate density in the NSBH bin against redshift: the catalogue's PBHs in redshift shells (points), the population model's $t_H^{-34/37}$ curve times 0.43, the NSBHs' rate, and their sum. GWTC-5.0's interval holds at $z = 0$ only, where the sum, 30.9, lies inside it; the catalogue has no PBH in the bin below $z = 0.107$, so the curve there is the model's.
+- **(d)** The merger-rate density in the NSBH bin against redshift: the catalogue's PBHs in redshift shells (points), the population model's $t_H^{-34/37}$ curve times 0.43, the NSBHs' rate, and their sum. GWTC-5.0's interval holds at $z = 0$ only, where the sum, 30.9, lies inside it; the catalogue's lowest PBH in the bin lies at $z = 0.125$ (0.107 in the input), so the curve below it is the model's.
 
 ## Scripts
 
