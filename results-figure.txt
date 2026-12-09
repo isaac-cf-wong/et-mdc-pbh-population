@@ -1,0 +1,6 @@
+rows: input 1920000, scaled 825678 (factor 0.43)
+m_1: scaled / (factor x input) per bin 0.465-1.395; binomial pulls -3.05 to +2.30 over 33 bins
+m_2: scaled / (factor x input) per bin 0.000-1.089; binomial pulls -2.18 to +2.13 over 41 bins
+share of the scaled catalogue in each GWTC-5.0 bin: BNS 0.3235, NSBH 0.2737, BBH 0.0344; in none 0.3684
+NSBH bin at z = 0: PBH model 24.12 x 0.43 = 10.37; NSBH 20.50; sum 30.87; GWTC-5.0 interval 6.7-32.8
+scaled catalogue's NSBH-bin shells: z 0.1-0.2: 17.1 +- 3.0; z 0.2-0.3: 14.6 +- 1.9; z 0.3-0.4: 12.9 +- 1.4; z 0.4-0.5: 14.3 +- 1.2; z 0.5-0.6: 16.8 +- 1.2; z 0.6-0.7: 19.2 +- 1.2; z 0.7-0.8: 19.6 +- 1.1; z 0.8-0.9: 20.3 +- 1.1; z 0.9-1.0: 23.0 +- 1.1

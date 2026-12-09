@@ -2,6 +2,16 @@
 
 The primordial black hole (PBH) binaries of Dupletsa et al. (2026), [Zenodo record 21682194](https://zenodo.org/records/21682194) (`injections/PBHs.h5`), with their rate density scaled down so that, together with the dataset's NSBHs (Iorio et al. 2023, [Zenodo record 24127546](https://zenodo.org/records/24127546)), the merger-rate density in GWTC-5.0's NSBH mass bin stays inside its 90% interval.
 
+## The catalogue at a glance
+
+![Mass distributions of the scaled PBH catalogue and its merger-rate density in GWTC-5.0's NSBH bin](figures/pbh-catalogue.png)
+
+Drawn by `scripts/figure.py` from `PBHs.h5` and the published catalogue `PBHs_rate_x0.43.h5`; the values it prints are in `results-figure.txt`.
+
+- **(a), (b)** The source-frame primary and secondary masses of the catalogue (solid) against the input's, times 0.43 (dashed). Thinning keeps every distribution, so the two coincide; they part only in bins holding a handful of mergers.
+- **(c)** The catalogue in the $(m_1, m_2)$ plane, with GWTC-5.0's BNS, NSBH and BBH mass bins. About 27% of the PBHs fall in the NSBH bin, 32% in the BNS bin and 3% in the BBH bin; the rest, 37%, have a component below $1\,M_\odot$ and lie in none.
+- **(d)** The merger-rate density in the NSBH bin against redshift: the catalogue's PBHs in redshift shells (points), the population model's $t_H^{-34/37}$ curve times 0.43, the NSBHs' rate, and their sum. GWTC-5.0's interval holds at $z = 0$ only, where the sum, 30.9, lies inside it; the catalogue has no PBH in the bin below $z = 0.107$, so the curve there is the model's.
+
 ## Scripts
 
 - `scripts/gwtc5_bins.py` measures each population's merger-rate density in GWTC-5.0's mass bins (arXiv:2605.27226, Table 2) and the largest PBH scale factor each bin allows. Its output is in `results-gwtc5-bins.txt`.
