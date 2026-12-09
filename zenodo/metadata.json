@@ -1,0 +1,51 @@
+{
+    "metadata": {
+        "title": "One year of primordial black hole binary mergers at 0.43 times the rate of Dupletsa et al. (2026)",
+        "upload_type": "dataset",
+        "description": "<p>One year of primordial black hole (PBH) binary mergers, as observed from Earth: 825,678 mergers. It is the PBH population of Dupletsa et al. (2026), <code>injections/PBHs.h5</code> of Zenodo record 21682194, with its merger-rate density multiplied by 0.43: each row is kept independently with probability 0.43, drawn with NumPy's <code>default_rng(20261209)</code> (seed 20261209), which keeps every distribution of the population and scales its rate.</p>\n<p>The factor keeps the merger-rate density in the GWTC-5.0 NSBH mass bin (arXiv:2605.27226, Table 2) inside its 90% interval, 6.7&ndash;32.8 Gpc<sup>&minus;3</sup> yr<sup>&minus;1</sup> at z = 0, when these PBHs are combined with the black hole&ndash;neutron star mergers of Zenodo record 24127546 (20.5 Gpc<sup>&minus;3</sup> yr<sup>&minus;1</sup>). The PBH rate follows the population's model, growing with redshift as t<sub>H</sub><sup>&minus;34/37</sup> with a local rate of 89 Gpc<sup>&minus;3</sup> yr<sup>&minus;1</sup> over all masses, which the catalogue reproduces (89.2 &plusmn; 0.2); under it the unscaled PBHs contribute 24.1 &plusmn; 0.2 to the bin at z = 0, the bin allows a factor up to 0.51, and at 0.43 the sum is 30.9. No PBH in the bin lies below z = 0.107, so the value at z = 0 is an extrapolation: estimators that assume another redshift dependence give 30&ndash;36 for the unscaled PBHs and a sum above the bound at 0.43; README.md lists them. The BNS and BBH bins allow factors up to 1.38 and 4.9.</p>\n<p>The record includes the scaling, validation and rate-measurement scripts (commit @COMMIT@ of the producing repository), their output, the provenance record, and the environment; README.md documents every column, unit and step.</p>",
+        "creators": [
+            {
+                "name": "Wong, Isaac C. F.",
+                "affiliation": "KU Leuven",
+                "orcid": "0000-0003-2166-0027"
+            }
+        ],
+        "access_right": "open",
+        "license": "cc-by-4.0",
+        "version": "1.0.0",
+        "keywords": [
+            "gravitational waves",
+            "primordial black holes",
+            "compact binary mergers",
+            "merger rate",
+            "Einstein Telescope",
+            "mock data challenge"
+        ],
+        "related_identifiers": [
+            {
+                "relation": "isDerivedFrom",
+                "identifier": "10.5281/zenodo.21682194",
+                "scheme": "doi",
+                "resource_type": "dataset"
+            },
+            {
+                "relation": "references",
+                "identifier": "arXiv:2607.27311",
+                "scheme": "arxiv",
+                "resource_type": "publication-preprint"
+            },
+            {
+                "relation": "references",
+                "identifier": "arXiv:2605.27226",
+                "scheme": "arxiv",
+                "resource_type": "publication-preprint"
+            },
+            {
+                "relation": "references",
+                "identifier": "10.5281/zenodo.24127546",
+                "scheme": "doi",
+                "resource_type": "dataset"
+            }
+        ]
+    }
+}
