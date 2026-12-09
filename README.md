@@ -9,22 +9,22 @@ The primordial black hole (PBH) binaries of Dupletsa et al. (2026), [Zenodo reco
 - `scripts/validate.py` checks a scaled catalogue against its input: provenance digests, the rows the seed selects, the kept count, and the distribution of every column. Its output for the deposited catalogue is in `results-validate.txt`.
 - `scripts/assemble_deposit.sh` gathers the Zenodo deposit; `zenodo/` holds its README and metadata.
 
-The catalogue is produced with $f = 0.40$ and seed 20261209 (the data owner's choice, 2026-12-09).
-
 ```sh
 uv run --python 3.13 scripts/gwtc5_bins.py --dupletsa <injections dir> --nsbh nsbh_iorio2023_F_alpha1.h5 \
-    --nsbh-rate nsbh_iorio2023_F_alpha1_rate.csv --factor 0.43 --factor 0.40
-uv run --python 3.13 scripts/scale.py --input <injections dir>/PBHs.h5 --factor <f> --seed 20261209 --output out/PBHs.h5
+    --nsbh-rate nsbh_iorio2023_F_alpha1_rate.csv --factor 0.43
+uv run --python 3.13 scripts/scale.py --input <injections dir>/PBHs.h5 --factor 0.43 --seed 20261209 --output out/PBHs.h5
 ```
 
 Every input is checked against its SHA-256 before it is read.
 
 ## The scale factor
 
+The catalogue is produced with $f = 0.43$ and seed 20261209 (the data owner's choice, 2026-12-09; the factor the PBH population's author proposed).
+
 The NSBH bin ($m_1 \in [2.5, 200]$, $m_2 \in [1, 2.5]\,M_\odot$, source frame) is the only bin that constrains the factor. At $z = 0$:
 
 - NSBHs: 20.5 $\mathrm{Gpc^{-3}\,yr^{-1}}$ (the rate curve the catalogue was drawn from);
-- PBHs in the bin: $30.1 \pm 4.4$ from a fit of $R_0 (1+z)^k$ below $z = 0.5$, extrapolated below the lowest PBH in the bin ($z = 0.107$);
+- PBHs in the bin: $24.1 \pm 0.2$, from the population model's redshift dependence ($t_H^{-34/37}$, Dupletsa et al. Sec. 3.1), whose amplitude the catalogue reproduces over all masses (89.2 against the paper's 89);
 - GWTC-5.0's 90% joint interval: 6.7–32.8.
 
-The sum reaches 32.8 at $f = 0.409$ (0.356–0.479 for the PBH rate $\pm 1\sigma$). The BNS and BBH bins allow $f \le 1.4$ and $f \le 7.2$.
+The sum reaches 32.8 at $f = 0.51$; at $f = 0.43$ it is 30.9. The lowest PBH in the bin lies at $z = 0.107$, so the value at $z = 0$ is an extrapolation; estimators that assume another redshift dependence (a free power law, a constant rate) give 30–36 and put the sum at 0.43 above the bound. `results-gwtc5-bins.txt` lists them, and `zenodo/README.md` explains the choice.

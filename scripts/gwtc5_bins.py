@@ -6,6 +6,14 @@ bins: BNS (m1, m2 in [1, 2.5] Msun) and NSBH (m1 in [2.5, 200], m2 in [1, 2.5]) 
 R(z) = R0 (1 + z)^k to them below z = 0.5 by Poisson maximum likelihood, every file read as one year of mergers.
 For the NSBHs it also reads the rate curve the catalogue was drawn from.
 
+The PBHs' rate at a bin's redshift is taken from their population model (Dupletsa et al. 2026, Sec. 3.1): the
+merger-rate density of PBH binaries formed in the early Universe grows as t_H^(-34/37), t_H the age of the Universe,
+with a local rate of 89 Gpc^-3 yr^-1 over all masses. The script checks that the catalogue follows that shape and
+normalisation over all masses, and that the share of PBHs in each bin does not change with redshift, then fits the
+shape's amplitude to each bin's PBHs below z = 1.5. The PBHs nearest to us in the NSBH bin lie at z = 0.107, so
+every estimate at z = 0 rests on the redshift dependence it assumes; the script also prints the NSBH bin's PBH rate
+under other estimators (free power law, constant rate) as the sensitivity to that choice.
+
 It then gives, for each bin, the largest factor f by which the PBH rate density can be scaled so that the other
 classes' rate plus f times the PBHs' stays inside GWTC-5.0's interval, and the sum at the factors asked for
 (--factor, repeatable).
@@ -42,7 +50,9 @@ BINS = {
     "NSBH": (lambda m1, m2: (m1 >= 2.5) & (m1 <= 200) & (m2 >= 1) & (m2 <= 2.5), 0.0, (6.7, 32.8)),
     "BBH": (lambda m1, m2: (m1 >= 2.5) & (m1 <= 200) & (m2 >= 2.5) & (m2 <= 200), 0.2, (27.5, 49.4)),
 }
-ZMAX = 0.5  # fit range
+ZMAX = 0.5  # range of the free power-law fit
+ZMAX_MODEL = 1.5  # range of the fit of the PBH model's shape to one bin
+PBH_LOCAL_RATE_PAPER = 89.0  # Dupletsa et al. 2026, Sec. 3.1: R_PBH(z = 0) over m1, m2 in [1e-2, 1e3] Msun
 YEAR = 1.0  # every file is one year of mergers
 
 
@@ -95,6 +105,25 @@ def rate_at(r0: float, k: float, cov: np.ndarray, z: float) -> tuple[float, floa
     return r, r * float(np.sqrt(g @ cov @ g))
 
 
+def model_shape(z):
+    """The PBH model's redshift dependence, R(z) / R(0) = (t_H(z) / t_H(0))^(-34/37), Planck 2018."""
+    return (Planck18.age(z).value / Planck18.age(0).value) ** (-34 / 37)
+
+
+def volume_weight(z0: float, z1: float, n: int = 6000) -> tuple[np.ndarray, np.ndarray]:
+    """Redshifts and dVc/dz / (1 + z) in Gpc^3 over [z0, z1], Planck 2018."""
+    zz = np.linspace(z0, z1, n)
+    return zz, Planck18.differential_comoving_volume(zz).to_value(u.Gpc**3 / u.sr) * 4 * np.pi / (1 + zz)
+
+
+def fit_amplitude(z: np.ndarray, shape, z0: float, z1: float) -> tuple[float, float, int]:
+    """Poisson ML amplitude of R(z) = R0 shape(z) from the events in [z0, z1): R0 = n / integral, error R0 / sqrt(n)."""
+    zz, w = volume_weight(z0, z1)
+    n = int(((z >= z0) & (z < z1)).sum())
+    r0 = n / (YEAR * np.trapezoid(w * shape(zz), zz))
+    return r0, r0 / np.sqrt(max(n, 1)), n
+
+
 def binned(name: str, z, m1, m2, cosmology) -> dict:
     hi, lo = np.maximum(m1, m2), np.minimum(m1, m2)
     out = {}
@@ -142,28 +171,71 @@ def main() -> None:
     nsbh_local = float(curve[0, 1])
     print(f"  NSBH (Iorio) rate curve at z = {curve[0, 0]:g}: {nsbh_local:.2f} (used at z = 0 in place of the fit)")
 
-    print("\nThe largest PBH scale factor each bin allows (others + f x PBH <= GWTC-5.0's 90% upper bound)")
-    for label, (_, zref, (low, high)) in BINS.items():
-        if label not in rates["PBH (Dupletsa)"]:
-            continue
-        pbh_rate, pbh_err = rates["PBH (Dupletsa)"][label]["rate"], rates["PBH (Dupletsa)"][label]["err"]
-        others = sum(r[label]["rate"] for name, r in rates.items() if name != "PBH (Dupletsa)" and label in r)
-        if label == "NSBH":
-            others = nsbh_local + sum(
-                r[label]["rate"]
-                for name, r in rates.items()
-                if name not in ("PBH (Dupletsa)", "NSBH (Iorio)") and label in r
-            )
-        fmax = (high - others) / pbh_rate
-        span = ((high - others) / (pbh_rate + pbh_err), (high - others) / (pbh_rate - pbh_err))
+    print("\nThe PBH model, R(z) = R0 (t_H(z) / t_H(0))^(-34/37), against the catalogue")
+    zp = pbh["z"]
+    hi, lo = np.maximum(pbh["m1_src"], pbh["m2_src"]), np.minimum(pbh["m1_src"], pbh["m2_src"])
+    for z1 in (0.5, 1.0, 2.0, 5.0):
+        r0, err, n = fit_amplitude(zp, model_shape, 0.0, z1)
+        print(f"  all masses, below z = {z1:g} (n = {n}): R0 = {r0:6.2f} +- {err:4.2f}; paper {PBH_LOCAL_RATE_PAPER:g}")
+    model = {}
+    for label, (mask, zref, _) in BINS.items():
+        inbin = mask(hi, lo)
+        shares = []
+        for z0, z1 in ((0.0, 0.5), (0.5, 1.0), (1.0, 2.0), (2.0, 5.0), (5.0, 30.0), (30.0, np.inf)):
+            sel = (zp >= z0) & (zp < z1)
+            p = inbin[sel].mean()
+            shares.append(f"{z0:g}-{z1:g}: {p:.4f} +- {np.sqrt(p * (1 - p) / sel.sum()):.4f}")
+        r0, err, n = fit_amplitude(zp[inbin], model_shape, 0.0, ZMAX_MODEL)
+        model[label] = (r0 * model_shape(zref), err * model_shape(zref))
+        share = inbin.mean()
+        print(f"  {label:4s} bin: share of PBHs by redshift {'; '.join(shares)}")
         print(
-            f"  {label:4s} at z = {zref:g}: others {others:6.2f}, PBH {pbh_rate:6.2f} +- {pbh_err:5.2f}; "
-            f"interval {low}-{high}; f <= {fmax:.3f} (PBH rate +- 1 sigma: {span[0]:.3f}-{span[1]:.3f})"
+            f"       shape fitted below z = {ZMAX_MODEL:g} (n = {n}): R({zref:g}) = {model[label][0]:6.2f} +- "
+            f"{model[label][1]:4.2f}; paper's 89 x overall share {share:.4f} x shape: "
+            f"{PBH_LOCAL_RATE_PAPER * share * model_shape(zref):6.2f}"
+        )
+
+    others = {}
+    for label in BINS:
+        others[label] = sum(r[label]["rate"] for name, r in rates.items() if name != "PBH (Dupletsa)" and label in r)
+    # The NSBHs' local rate is the rate curve their catalogue was drawn from, not the fit to the catalogue.
+    others["NSBH"] += nsbh_local - rates["NSBH (Iorio)"]["NSBH"]["rate"]
+
+    print("\nThe largest PBH scale factor each bin allows (others + f x PBH model rate <= GWTC-5.0's 90% upper bound)")
+    for label, (_, zref, (low, high)) in BINS.items():
+        pbh_rate, pbh_err = model[label]
+        fmax = (high - others[label]) / pbh_rate
+        print(
+            f"  {label:4s} at z = {zref:g}: others {others[label]:6.2f}, PBH {pbh_rate:6.2f} +- {pbh_err:4.2f}; "
+            f"interval {low}-{high}; f <= {fmax:.3f}"
         )
         for f in args.factor:
-            total = others + f * pbh_rate
+            total = others[label] + f * pbh_rate
             verdict = "inside" if low <= total <= high else "OUTSIDE"
-            print(f"       f = {f:g}: sum {total:6.2f} +- {f * pbh_err:4.2f} ({verdict})")
+            print(f"       f = {f:g}: sum {total:6.2f} +- {f * pbh_err:4.2f} ({verdict}, margin {high - total:+.2f})")
+
+    print("\nSensitivity: the NSBH bin's PBH rate at z = 0 under other estimators (the lowest PBH in the bin is at")
+    zlow = rates["PBH (Dupletsa)"]["NSBH"]["zlow"]
+    print(f"z = {zlow:.3f}, so each extrapolates by the redshift dependence it assumes)")
+    z_nsbh = zp[BINS["NSBH"][0](hi, lo)]
+    flat = lambda zz: np.ones_like(zz)  # noqa: E731 - a constant rate
+    free = rates["PBH (Dupletsa)"]["NSBH"]
+    estimators = [
+        (f"PBH model shape, below z = {ZMAX_MODEL:g} (the basis)", *model["NSBH"]),
+        ("paper's 89 x share in the bin", PBH_LOCAL_RATE_PAPER * (z_nsbh.size / zp.size), 0.0),
+        (f"free power law, below z = {ZMAX:g}", free["rate"], free["err"]),
+    ]
+    for z0, z1, what in (
+        (0.0, 0.5, "constant rate, below z = 0.5"),
+        (0.1, 0.2, "constant rate, shell z = 0.1-0.2"),
+        (0.2, 0.3, "constant rate, shell z = 0.2-0.3"),
+    ):
+        r0, err, _ = fit_amplitude(z_nsbh, flat, z0, z1)
+        estimators.append((what, r0, err))
+    for what, rate, err in estimators:
+        sums = ", ".join(f"f = {f:g}: {others['NSBH'] + f * rate:5.2f}" for f in args.factor)
+        fmax = (BINS["NSBH"][2][1] - others["NSBH"]) / rate
+        print(f"  {what:44s} {rate:6.2f} +- {err:4.2f}; f <= {fmax:.3f}; sum {sums}")
 
 
 if __name__ == "__main__":
