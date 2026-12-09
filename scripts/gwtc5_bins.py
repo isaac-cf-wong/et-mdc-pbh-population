@@ -9,7 +9,7 @@ For the NSBHs it also reads the rate curve the catalogue was drawn from.
 The PBHs' rate at a bin's redshift is taken from their population model (Dupletsa et al. 2026, Sec. 3.1): the
 merger-rate density of PBH binaries formed in the early Universe grows as t_H^(-34/37), t_H the age of the Universe,
 with a local rate of 89 Gpc^-3 yr^-1 over all masses. The script checks that the catalogue follows that shape and
-normalisation over all masses, and that the share of PBHs in each bin does not change with redshift, then fits the
+normalisation over all masses, and how much the share of PBHs in each bin varies with redshift, then fits the
 shape's amplitude to each bin's PBHs below z = 1.5. The PBHs nearest to us in the NSBH bin lie at z = 0.107, so
 every estimate at z = 0 rests on the redshift dependence it assumes; the script also prints the NSBH bin's PBH rate
 under other estimators (free power law, constant rate) as the sensitivity to that choice.
@@ -177,17 +177,19 @@ def main() -> None:
     for z1 in (0.5, 1.0, 2.0, 5.0):
         r0, err, n = fit_amplitude(zp, model_shape, 0.0, z1)
         print(f"  all masses, below z = {z1:g} (n = {n}): R0 = {r0:6.2f} +- {err:4.2f}; paper {PBH_LOCAL_RATE_PAPER:g}")
-    model = {}
+    model, share_range = {}, {}
     for label, (mask, zref, _) in BINS.items():
         inbin = mask(hi, lo)
-        shares = []
+        shares, values = [], []
         for z0, z1 in ((0.0, 0.5), (0.5, 1.0), (1.0, 2.0), (2.0, 5.0), (5.0, 30.0), (30.0, np.inf)):
             sel = (zp >= z0) & (zp < z1)
             p = inbin[sel].mean()
+            values.append(p)
             shares.append(f"{z0:g}-{z1:g}: {p:.4f} +- {np.sqrt(p * (1 - p) / sel.sum()):.4f}")
         r0, err, n = fit_amplitude(zp[inbin], model_shape, 0.0, ZMAX_MODEL)
         model[label] = (r0 * model_shape(zref), err * model_shape(zref))
         share = inbin.mean()
+        share_range[label] = (min(values), max(values))
         print(f"  {label:4s} bin: share of PBHs by redshift {'; '.join(shares)}")
         print(
             f"       shape fitted below z = {ZMAX_MODEL:g} (n = {n}): R({zref:g}) = {model[label][0]:6.2f} +- "
@@ -222,7 +224,6 @@ def main() -> None:
     free = rates["PBH (Dupletsa)"]["NSBH"]
     estimators = [
         (f"PBH model shape, below z = {ZMAX_MODEL:g} (the basis)", *model["NSBH"]),
-        ("paper's 89 x share in the bin", PBH_LOCAL_RATE_PAPER * (z_nsbh.size / zp.size), 0.0),
         (f"free power law, below z = {ZMAX:g}", free["rate"], free["err"]),
     ]
     for z0, z1, what in (
@@ -232,10 +233,16 @@ def main() -> None:
     ):
         r0, err, _ = fit_amplitude(z_nsbh, flat, z0, z1)
         estimators.append((what, r0, err))
-    for what, rate, err in estimators:
+    rows = [(what, rate, f"+- {err:4.2f}") for what, rate, err in estimators]
+    # The paper's local rate times the bin's share: its spread is the share's variation with redshift, not a
+    # statistical error, so it is printed as the range the lowest and highest share give.
+    low_share, high_share = share_range["NSBH"]
+    span = f"({PBH_LOCAL_RATE_PAPER * low_share:5.2f}-{PBH_LOCAL_RATE_PAPER * high_share:5.2f} over the share's range)"
+    rows.insert(1, ("paper's 89 x share in the bin", PBH_LOCAL_RATE_PAPER * (z_nsbh.size / zp.size), span))
+    for what, rate, spread in rows:
         sums = ", ".join(f"f = {f:g}: {others['NSBH'] + f * rate:5.2f}" for f in args.factor)
         fmax = (BINS["NSBH"][2][1] - others["NSBH"]) / rate
-        print(f"  {what:44s} {rate:6.2f} +- {err:4.2f}; f <= {fmax:.3f}; sum {sums}")
+        print(f"  {what:44s} {rate:6.2f} {spread}; f <= {fmax:.3f}; sum {sums}")
 
 
 if __name__ == "__main__":
