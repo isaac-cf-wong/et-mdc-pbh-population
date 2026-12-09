@@ -44,12 +44,23 @@ SHA256 = {
     "nsbh_iorio2023_F_alpha1_rate.csv": "6c0c9c71ff86f19b54f0aaa3f60621465bf9c060c46e9e98f844234b7f5458fc",
 }
 
-#: GWTC-5.0 Table 2: bin, its mask on source-frame (m1 >= m2), the redshift its interval holds at, the interval.
-BINS = {
-    "BNS": (lambda m1, m2: (m1 >= 1) & (m1 <= 2.5) & (m2 >= 1) & (m2 <= 2.5), 0.0, (5.1, 154.7)),
-    "NSBH": (lambda m1, m2: (m1 >= 2.5) & (m1 <= 200) & (m2 >= 1) & (m2 <= 2.5), 0.0, (6.7, 32.8)),
-    "BBH": (lambda m1, m2: (m1 >= 2.5) & (m1 <= 200) & (m2 >= 2.5) & (m2 <= 200), 0.2, (27.5, 49.4)),
+#: GWTC-5.0 Table 2: each bin's source-frame mass ranges, ((m1 low, m1 high), (m2 low, m2 high)) in Msun, m1 >= m2,
+#: the redshift its interval holds at, and its 90% joint interval in Gpc^-3 yr^-1. The masks below and the figure's
+#: boxes are both built from these ranges.
+BOUNDS = {
+    "BNS": (((1.0, 2.5), (1.0, 2.5)), 0.0, (5.1, 154.7)),
+    "NSBH": (((2.5, 200.0), (1.0, 2.5)), 0.0, (6.7, 32.8)),
+    "BBH": (((2.5, 200.0), (2.5, 200.0)), 0.2, (27.5, 49.4)),
 }
+
+
+def _mask(ranges):
+    (m1_low, m1_high), (m2_low, m2_high) = ranges
+    return lambda m1, m2: (m1 >= m1_low) & (m1 <= m1_high) & (m2 >= m2_low) & (m2 <= m2_high)
+
+
+#: Bin name -> (mask on source-frame (m1, m2) with m1 >= m2, the redshift its interval holds at, the interval).
+BINS = {name: (_mask(ranges), zref, interval) for name, (ranges, zref, interval) in BOUNDS.items()}
 ZMAX = 0.5  # range of the free power-law fit
 ZMAX_MODEL = 1.5  # range of the fit of the PBH model's shape to one bin
 PBH_LOCAL_RATE_PAPER = 89.0  # Dupletsa et al. 2026, Sec. 3.1: R_PBH(z = 0) over m1, m2 in [1e-2, 1e3] Msun

@@ -10,7 +10,7 @@ Drawn by `scripts/figure.py` from `PBHs.h5` and the published catalogue `PBHs_ra
 
 - **(a), (b)** The source-frame primary and secondary masses of the catalogue (solid) against the input's, times 0.43 (dashed). Thinning keeps every distribution, so the two coincide; they part only in bins holding a handful of mergers.
 - **(c)** The catalogue in the $(m_1, m_2)$ plane, with GWTC-5.0's BNS, NSBH and BBH mass bins. About 27% of the PBHs fall in the NSBH bin, 32% in the BNS bin and 3% in the BBH bin; the rest, 37%, have a component below $1\,M_\odot$ and lie in none.
-- **(d)** The merger-rate density in the NSBH bin against redshift: the catalogue's PBHs in redshift shells (points), the population model's $t_H^{-34/37}$ curve times 0.43, the NSBHs' rate, and their sum. GWTC-5.0's interval holds at $z = 0$ only, where the sum, 30.9, lies inside it; the catalogue has no PBH in the bin below $z = 0.107$, so the curve there is the model's.
+- **(d)** The merger-rate density in the NSBH bin against redshift: the catalogue's PBHs in redshift shells (points), the population model's $t_H^{-34/37}$ curve times 0.43, the NSBHs' rate, and their sum. GWTC-5.0's interval holds at $z = 0$ only, where the sum, 30.9, lies inside it; the catalogue's lowest PBH in the bin lies at $z = 0.125$ (0.107 in the input), so the curve below it is the model's.
 
 ## Scripts
 
@@ -38,3 +38,7 @@ The NSBH bin ($m_1 \in [2.5, 200]$, $m_2 \in [1, 2.5]\,M_\odot$, source frame) i
 - GWTC-5.0's 90% joint interval: 6.7–32.8.
 
 The sum reaches 32.8 at $f = 0.51$; at $f = 0.43$ it is 30.9. The lowest PBH in the bin lies at $z = 0.107$, so the value at $z = 0$ is an extrapolation; estimators that assume another redshift dependence (a free power law, a constant rate) give 30–36 and put the sum at 0.43 above the bound. `results-gwtc5-bins.txt` lists them, and `zenodo/README.md` explains the choice.
+
+## License
+
+The code in this repository is released under the BSD 3-Clause License (`LICENSE`). The catalogue on Zenodo is released under CC-BY-4.0 with its record.
