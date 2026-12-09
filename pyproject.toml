@@ -3,6 +3,8 @@ name = "et-mdc-pbh-population"
 version = "0.1.0"
 description = "Primordial black hole binary catalogue for the ET MDC-1 production dataset"
 requires-python = ">=3.13,<3.14"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 dependencies = [
     "astropy>=7.1",
     "h5py>=3.14",

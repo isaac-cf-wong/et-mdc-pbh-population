@@ -38,3 +38,7 @@ The NSBH bin ($m_1 \in [2.5, 200]$, $m_2 \in [1, 2.5]\,M_\odot$, source frame) i
 - GWTC-5.0's 90% joint interval: 6.7–32.8.
 
 The sum reaches 32.8 at $f = 0.51$; at $f = 0.43$ it is 30.9. The lowest PBH in the bin lies at $z = 0.107$, so the value at $z = 0$ is an extrapolation; estimators that assume another redshift dependence (a free power law, a constant rate) give 30–36 and put the sum at 0.43 above the bound. `results-gwtc5-bins.txt` lists them, and `zenodo/README.md` explains the choice.
+
+## License
+
+The code in this repository is released under the BSD 3-Clause License (`LICENSE`). The catalogue on Zenodo is released under CC-BY-4.0 with its record.
