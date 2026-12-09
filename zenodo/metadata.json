@@ -1,0 +1,51 @@
+{
+    "metadata": {
+        "title": "One year of primordial black hole binary mergers at 0.40 times the rate of Dupletsa et al. (2026)",
+        "upload_type": "dataset",
+        "description": "<p>One year of primordial black hole (PBH) binary mergers, as observed from Earth: 768,201 mergers. It is the PBH population of Dupletsa et al. (2026), <code>injections/PBHs.h5</code> of Zenodo record 21682194, with its merger-rate density multiplied by 0.40: each row is kept independently with probability 0.40 by a seeded generator, which keeps every distribution of the population and scales its rate.</p>\n<p>The factor keeps the merger-rate density in the GWTC-5.0 NSBH mass bin (arXiv:2605.27226, Table 2) inside its 90% interval, 6.7&ndash;32.8 Gpc<sup>&minus;3</sup> yr<sup>&minus;1</sup> at z = 0, when these PBHs are combined with the black hole&ndash;neutron star mergers of Zenodo record 24127546 (20.5 Gpc<sup>&minus;3</sup> yr<sup>&minus;1</sup>): the unscaled PBHs contribute 30.1 &plusmn; 4.4, so the bin allows a factor up to 0.409, and at 0.40 the sum is 32.5 &plusmn; 1.8. The BNS and BBH bins allow 1.4 and 7.2.</p>\n<p>The record includes the scaling, validation and rate-measurement scripts, their output, the provenance record, and the environment; README.md documents every column, unit and step.</p>",
+        "creators": [
+            {
+                "name": "Wong, Isaac C. F.",
+                "affiliation": "KU Leuven",
+                "orcid": "0000-0003-2166-0027"
+            }
+        ],
+        "access_right": "open",
+        "license": "cc-by-4.0",
+        "version": "1.0.0",
+        "keywords": [
+            "gravitational waves",
+            "primordial black holes",
+            "compact binary mergers",
+            "merger rate",
+            "Einstein Telescope",
+            "mock data challenge"
+        ],
+        "related_identifiers": [
+            {
+                "relation": "isDerivedFrom",
+                "identifier": "10.5281/zenodo.21682194",
+                "scheme": "doi",
+                "resource_type": "dataset"
+            },
+            {
+                "relation": "references",
+                "identifier": "arXiv:2607.27311",
+                "scheme": "arxiv",
+                "resource_type": "publication-preprint"
+            },
+            {
+                "relation": "references",
+                "identifier": "arXiv:2605.27226",
+                "scheme": "arxiv",
+                "resource_type": "publication-preprint"
+            },
+            {
+                "relation": "references",
+                "identifier": "10.5281/zenodo.24127546",
+                "scheme": "doi",
+                "resource_type": "dataset"
+            }
+        ]
+    }
+}

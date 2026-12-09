@@ -6,6 +6,10 @@ The primordial black hole (PBH) binaries of Dupletsa et al. (2026), [Zenodo reco
 
 - `scripts/gwtc5_bins.py` measures each population's merger-rate density in GWTC-5.0's mass bins (arXiv:2605.27226, Table 2) and the largest PBH scale factor each bin allows. Its output is in `results-gwtc5-bins.txt`.
 - `scripts/scale.py` thins `PBHs.h5`: each row is kept independently with probability $f$, with a seeded generator, giving one year of mergers of the same population at $f$ times its rate density.
+- `scripts/validate.py` checks a scaled catalogue against its input: provenance digests, the rows the seed selects, the kept count, and the distribution of every column. Its output for the deposited catalogue is in `results-validate.txt`.
+- `scripts/assemble_deposit.sh` gathers the Zenodo deposit; `zenodo/` holds its README and metadata.
+
+The catalogue is produced with $f = 0.40$ and seed 20261209 (the data owner's choice, 2026-12-09).
 
 ```sh
 uv run --python 3.13 scripts/gwtc5_bins.py --dupletsa <injections dir> --nsbh nsbh_iorio2023_F_alpha1.h5 \

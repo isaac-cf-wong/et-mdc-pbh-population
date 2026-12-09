@@ -83,7 +83,9 @@ def fit_powerlaw(z: np.ndarray, cosmology) -> tuple[float, float, np.ndarray, in
     for i in range(2):
         for j in range(2):
             ei, ej = np.eye(2)[i] * h, np.eye(2)[j] * h
-            hess[i, j] = (nll(res.x + ei + ej) - nll(res.x + ei - ej) - nll(res.x - ei + ej) + nll(res.x - ei - ej)) / (4 * h * h)
+            hess[i, j] = (nll(res.x + ei + ej) - nll(res.x + ei - ej) - nll(res.x - ei + ej) + nll(res.x - ei - ej)) / (
+                4 * h * h
+            )
     return float(np.exp(res.x[0])), float(res.x[1]), np.linalg.inv(hess), int(zs.size)
 
 
@@ -102,9 +104,14 @@ def binned(name: str, z, m1, m2, cosmology) -> dict:
             continue
         r0, k, cov, n = fit_powerlaw(z[sel], cosmology)
         r, err = rate_at(r0, k, cov, zref)
-        out[label] = dict(n=int(sel.sum()), nfit=n, zlow=float(z[sel].min()), k=k, kerr=float(np.sqrt(cov[1, 1])), rate=r, err=err)
-        print(f"  {name:22s} {label:4s} bin: {sel.sum():8d} a year, lowest z {z[sel].min():.3f}; "
-              f"fit below z={ZMAX} (n={n}): R({zref:g}) = {r:6.2f} +- {err:5.2f}, k = {k:5.2f} +- {np.sqrt(cov[1, 1]):.2f}")
+        out[label] = dict(
+            n=int(sel.sum()), nfit=n, zlow=float(z[sel].min()), k=k, kerr=float(np.sqrt(cov[1, 1])), rate=r, err=err
+        )
+        print(
+            f"  {name:22s} {label:4s} bin: {sel.sum():8d} a year, lowest z {z[sel].min():.3f}; "
+            f"fit below z={ZMAX} (n={n}): R({zref:g}) = {r:6.2f} +- {err:5.2f}, "
+            f"k = {k:5.2f} +- {np.sqrt(cov[1, 1]):.2f}"
+        )
     return out
 
 
@@ -142,15 +149,21 @@ def main() -> None:
         pbh_rate, pbh_err = rates["PBH (Dupletsa)"][label]["rate"], rates["PBH (Dupletsa)"][label]["err"]
         others = sum(r[label]["rate"] for name, r in rates.items() if name != "PBH (Dupletsa)" and label in r)
         if label == "NSBH":
-            others = nsbh_local + sum(r[label]["rate"] for name, r in rates.items()
-                                      if name not in ("PBH (Dupletsa)", "NSBH (Iorio)") and label in r)
+            others = nsbh_local + sum(
+                r[label]["rate"]
+                for name, r in rates.items()
+                if name not in ("PBH (Dupletsa)", "NSBH (Iorio)") and label in r
+            )
         fmax = (high - others) / pbh_rate
         span = ((high - others) / (pbh_rate + pbh_err), (high - others) / (pbh_rate - pbh_err))
-        print(f"  {label:4s} at z = {zref:g}: others {others:6.2f}, PBH {pbh_rate:6.2f} +- {pbh_err:5.2f}; "
-              f"interval {low}-{high}; f <= {fmax:.3f} (PBH rate +- 1 sigma: {span[0]:.3f}-{span[1]:.3f})")
+        print(
+            f"  {label:4s} at z = {zref:g}: others {others:6.2f}, PBH {pbh_rate:6.2f} +- {pbh_err:5.2f}; "
+            f"interval {low}-{high}; f <= {fmax:.3f} (PBH rate +- 1 sigma: {span[0]:.3f}-{span[1]:.3f})"
+        )
         for f in args.factor:
             total = others + f * pbh_rate
-            print(f"       f = {f:g}: sum {total:6.2f} +- {f * pbh_err:4.2f} ({'inside' if low <= total <= high else 'OUTSIDE'})")
+            verdict = "inside" if low <= total <= high else "OUTSIDE"
+            print(f"       f = {f:g}: sum {total:6.2f} +- {f * pbh_err:4.2f} ({verdict})")
 
 
 if __name__ == "__main__":

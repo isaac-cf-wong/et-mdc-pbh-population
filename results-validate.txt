@@ -1,0 +1,24 @@
+1. provenance: input sha256 True, output sha256 92cf3467be7bba26dd670390ff07e4a84ae746afa7f8c701d930fd2777bed996 matches the record: True
+2. rows: the keep mask from seed 20261209 and factor 0.4 selects exactly the output's rows, every column: True
+3. count: kept 768201 of 1920000 = 0.400105; Binomial(n, 0.4) mean 768000, z = +0.30
+4. kept against dropped rows, per column (KS two-sample; Holm at alpha = 0.01 over the columns):
+   Mc       D = 0.00102  p = 0.729  (mean kept - dropped) / std = +0.00142  ok
+   Phicoal  D = 0.00148  p = 0.266  (mean kept - dropped) / std = -0.00175  ok
+   chi1     D = 0.00002  p = 1.000  (mean kept - dropped) / std = -0.00051  ok
+   chi2     D = 0.00029  p = 1.000  (mean kept - dropped) / std = +0.00257  ok
+   dL       D = 0.00151  p = 0.245  (mean kept - dropped) / std = -0.00088  ok
+   eta      D = 0.00164  p = 0.166  (mean kept - dropped) / std = -0.00249  ok
+   m1_src   D = 0.00169  p = 0.143  (mean kept - dropped) / std = +0.00276  ok
+   m2_src   D = 0.00187  p = 0.080  (mean kept - dropped) / std = +0.00244  ok
+   phi      D = 0.00115  p = 0.575  (mean kept - dropped) / std = +0.00184  ok
+   phi12    D = 0.00099  p = 0.761  (mean kept - dropped) / std = +0.00072  ok
+   phiJL    D = 0.00131  p = 0.410  (mean kept - dropped) / std = -0.00129  ok
+   psi      D = 0.00172  p = 0.133  (mean kept - dropped) / std = -0.00249  ok
+   tGPS     D = 0.00076  p = 0.954  (mean kept - dropped) / std = +0.00046  ok
+   tcoal    D = 0.00152  p = 0.240  (mean kept - dropped) / std = +0.00060  ok
+   theta    D = 0.00141  p = 0.322  (mean kept - dropped) / std = -0.00164  ok
+   thetaJN  D = 0.00083  p = 0.908  (mean kept - dropped) / std = +0.00008  ok
+   tilt1    D = 0.00124  p = 0.480  (mean kept - dropped) / std = -0.00046  ok
+   tilt2    D = 0.00209  p = 0.036  (mean kept - dropped) / std = -0.00272  ok
+   z        D = 0.00151  p = 0.245  (mean kept - dropped) / std = -0.00091  ok
+PASS
